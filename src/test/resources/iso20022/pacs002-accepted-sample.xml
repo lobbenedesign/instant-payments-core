@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10">
+  <FIToFIPmtStsRpt>
+    <GrpHdr>
+      <MsgId>BANCASANDBOX-PACS002-0001</MsgId>
+      <CreDtTm>2026-08-15T09:12:08Z</CreDtTm>
+    </GrpHdr>
+    <TxInfAndSts>
+      <OrgnlInstrId>INSTR-0001</OrgnlInstrId>
+      <OrgnlEndToEndId>E2E-INV-2026-00842</OrgnlEndToEndId>
+      <OrgnlTxId>TX-0001</OrgnlTxId>
+      <TxSts>ACSC</TxSts>
+    </TxInfAndSts>
+  </FIToFIPmtStsRpt>
+</Document>

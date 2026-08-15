@@ -1,0 +1,36 @@
+spring:
+  application:
+    name: instant-payments-core
+  datasource:
+    url: jdbc:postgresql://localhost:5432/instant_payments
+    username: instant_payments
+    password: instant_payments
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: true
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: instant-payments-core
+      auto-offset-reset: earliest
+
+instant-payments:
+  outbox:
+    poll-interval-ms: 500
+  vop:
+    close-match-threshold: 0.90
+    match-threshold: 0.98
+  saga:
+    authorization-timeout-ms: 10000
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      show-details: always

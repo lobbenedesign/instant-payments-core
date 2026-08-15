@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>BANCASANDBOX-PACS008-0001</MsgId>
+      <CreDtTm>2026-08-15T09:12:05Z</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf>
+        <SttlmMtd>CLRG</SttlmMtd>
+      </SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>INSTR-0001</InstrId>
+        <EndToEndId>E2E-INV-2026-00842</EndToEndId>
+        <TxId>TX-0001</TxId>
+      </PmtId>
+      <IntrBkSttlmAmt Ccy="EUR">1500.00</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-08-15</IntrBkSttlmDt>
+      <Dbtr>
+        <Nm>Rossi Costruzioni Srl</Nm>
+      </Dbtr>
+      <DbtrAcct>
+        <Id>
+          <IBAN>IT60X0542811101000000123456</IBAN>
+        </Id>
+      </DbtrAcct>
+      <DbtrAgt>
+        <FinInstnId>
+          <BICFI>BCITITMM</BICFI>
+        </FinInstnId>
+      </DbtrAgt>
+      <CdtrAgt>
+        <FinInstnId>
+          <BICFI>UNCRITMM</BICFI>
+        </FinInstnId>
+      </CdtrAgt>
+      <Cdtr>
+        <Nm>Bianchi Forniture S.p.A.</Nm>
+      </Cdtr>
+      <CdtrAcct>
+        <Id>
+          <IBAN>IT28W8000000292100645211151</IBAN>
+        </Id>
+      </CdtrAcct>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

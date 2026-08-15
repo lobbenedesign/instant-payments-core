@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10">
+  <FIToFIPmtStsRpt>
+    <GrpHdr>
+      <MsgId>BANCASANDBOX-PACS002-0002</MsgId>
+      <CreDtTm>2026-08-15T09:15:41Z</CreDtTm>
+    </GrpHdr>
+    <TxInfAndSts>
+      <OrgnlInstrId>INSTR-0002</OrgnlInstrId>
+      <OrgnlEndToEndId>E2E-INV-2026-00843</OrgnlEndToEndId>
+      <OrgnlTxId>TX-0002</OrgnlTxId>
+      <TxSts>RJCT</TxSts>
+      <StsRsnInf>
+        <Rsn>
+          <Cd>AC04</Cd>
+        </Rsn>
+      </StsRsnInf>
+    </TxInfAndSts>
+  </FIToFIPmtStsRpt>
+</Document>
