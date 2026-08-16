@@ -88,7 +88,20 @@ make demo
 # equivalente a: docker compose up --build
 ```
 
-Avvia PostgreSQL, Kafka (Redpanda) e l'applicazione su `http://localhost:8080`. Poi:
+Avvia PostgreSQL, Kafka (Redpanda) e l'applicazione su `http://localhost:8080`.
+Aprendo `http://localhost:8080/` nel browser si trova anche una **console
+operativa** (HTML/JS statico servito da Spring Boot, nessuna build): apri
+due conti — gli ID si copiano da soli nel modulo di pagamento cliccando la
+riga — avvia un pagamento e vedi l'esito completo (stato, esito VoP, motivo
+di rifiuto), poi usa **"Ripeti stesso pagamento"** per rispedire
+l'identica richiesta e vedere dal vivo che l'idempotenza sull'EndToEndId
+(ADR-003) restituisce lo stesso risultato senza rieseguire il pagamento —
+invece di doverlo dedurre leggendo il codice. Tema chiaro/scuro con
+palette dedicata (blu acciaio/ciano, distinta dagli altri sei repository
+del portfolio). Una modale al primo accesso spiega cosa fa la console e
+perché esiste, persistita in `localStorage`.
+
+Poi, da riga di comando:
 
 ```bash
 # apri due conti
@@ -140,3 +153,4 @@ Solo i test (senza Docker):
 - [ADR-003 — Idempotenza sull'EndToEndId](docs/adr/ADR-003-idempotenza-su-endtoendid.md)
 - [ADR-004 — Perché outbox e non 2PC](docs/adr/ADR-004-perche-outbox-e-non-2pc.md)
 - [ADR-005 — Saga compensativa, non rollback](docs/adr/ADR-005-saga-compensativa-non-rollback.md)
+- [ADR-006 — Nessun Redis, nessuna blockchain](docs/adr/ADR-006-nessun-redis-nessuna-blockchain.md)

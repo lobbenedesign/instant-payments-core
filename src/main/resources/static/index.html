@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Console — Instant Payments Core</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div id="onboarding-backdrop" class="onboarding-backdrop" role="dialog" aria-modal="true" hidden>
+    <div class="onboarding-modal">
+      <span class="onboarding-kicker">Progetto di approfondimento personale</span>
+      <h2>A cosa serve questa console</h2>
+      <p>
+        Un pagamento SEPA Instant deve succedere in meno di dieci secondi, non deve
+        mai essere eseguito due volte per errore, e deve verificare che il nome del
+        beneficiario dichiarato corrisponda davvero all'intestatario del conto
+        (Verification of Payee) prima di muovere denaro. Questa console fa vedere
+        tutti e tre i comportamenti dal vivo, non solo a parole.
+      </p>
+      <h3>Come si usa</h3>
+      <ul>
+        <li><strong>Apri conto</strong> due volte per creare un debitore e un creditore — gli ID si copiano da soli nel modulo di pagamento.</li>
+        <li><strong>Avvia pagamento</strong> mostra l'esito completo: stato, esito VoP, motivo di rifiuto se presente.</li>
+        <li><strong>Ripeti stesso pagamento</strong> invia di nuovo l'identica richiesta (stesso <code>endToEndId</code>) per dimostrare dal vivo la protezione dai duplicati (idempotenza) — l'esatto comportamento che un sistema di pagamento reale deve garantire.</li>
+        <li><strong>Compensa</strong> avvia la saga di compensazione su un pagamento esistente.</li>
+      </ul>
+      <h3>Perché l'ho costruita</h3>
+      <p>
+        Leggendo articoli online sul mercato bancario mi sono chiesto come potrebbero
+        essere organizzati davvero software e servizi per rispondere a esigenze
+        bancarie concrete — in questo caso, come rendere visibili garanzie di
+        backend (idempotenza, VoP, saga) che di solito restano invisibili dietro
+        un'API. Questo repository è il tentativo di costruirle per intero, dominio e
+        interfaccia, non solo descriverle.
+      </p>
+      <button id="onboarding-dismiss" class="onboarding-dismiss" autofocus>Ho capito, apri la console</button>
+    </div>
+  </div>
+
+  <div class="console">
+    <header>
+      <div class="header-row">
+        <div>
+          <h1>Console operativa — instant payments</h1>
+          <p class="subtitle">Apri conti, avvia pagamenti, dimostra idempotenza e VoP dal vivo contro il backend Spring reale.</p>
+        </div>
+        <button id="theme-toggle" class="theme-toggle" aria-label="Cambia tema" title="Cambia tema">☀︎</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="panel">
+        <div class="panel-header"><h2>Apri conto</h2></div>
+        <form id="account-form" class="mini-form">
+          <label>IBAN <input type="text" name="iban" value="IT60X0542811101000000123456" required /></label>
+          <label>Valuta <input type="text" name="currency" value="EUR" maxlength="3" required /></label>
+          <button type="submit">Apri conto</button>
+        </form>
+        <div id="account-result" class="result-box"></div>
+        <div id="account-registry" class="registry-list"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header"><h2>Avvia pagamento</h2></div>
+        <form id="payment-form" class="mini-form">
+          <label>End-to-end ID <input type="text" name="endToEndId" id="e2e-id" required /></label>
+          <div class="form-row">
+            <label>Conto debitore <input type="text" name="debtorAccountId" required /></label>
+            <label>Conto creditore <input type="text" name="creditorAccountId" required /></label>
+          </div>
+          <div class="form-row">
+            <label>Importo <input type="number" name="amount" value="150.00" step="0.01" min="0.01" required /></label>
+            <label>Valuta <input type="text" name="currency" value="EUR" maxlength="3" required /></label>
+          </div>
+          <label>Nome beneficiario dichiarato <input type="text" name="declaredCreditorName" value="Mario Rossi" required /></label>
+          <label>Nome reale intestatario conto <input type="text" name="actualCreditorAccountHolderName" value="Mario Rossi" required /></label>
+          <div class="button-row">
+            <button type="submit">Avvia pagamento</button>
+            <button type="button" id="retry-payment" class="ghost-button">Ripeti stesso pagamento (test idempotenza)</button>
+          </div>
+        </form>
+        <div id="payment-result" class="result-box"></div>
+      </section>
+
+      <section class="panel panel-wide">
+        <div class="panel-header"><h2>Compensa pagamento (saga)</h2></div>
+        <form id="compensate-form" class="mini-form-inline">
+          <input type="text" name="endToEndId" placeholder="end-to-end ID da compensare" required />
+          <input type="text" name="reason" placeholder="motivo" value="richiesta cliente" required />
+          <button type="submit">Compensa</button>
+        </form>
+        <div id="compensate-result" class="result-box"></div>
+      </section>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
