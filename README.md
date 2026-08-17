@@ -1,8 +1,31 @@
 # instant-payments-core
 
-Motore pagamenti SEPA Instant con parsing ISO 20022, Verification of Payee e ledger a
-partita doppia event-sourced. Primo repository dell'ecosistema `banca-sandbox` — vedi
-[roadmap del portfolio](../ROADMAP.md) per gli altri quattro.
+## In breve
+
+Leggendo articoli online sul mercato bancario mi sono chiesto come potrebbe essere
+organizzato davvero un motore di pagamenti istantanei conforme alle regole europee
+(SEPA Instant, obbligo di risposta entro 10 secondi, verifica del beneficiario prima di
+muovere denaro). Questo repository è la mia risposta: non una descrizione, ma un backend
+Java/Spring reale che apre conti, verifica il nome del beneficiario contro l'intestatario
+reale del conto, muove denaro su un ledger a partita doppia, e garantisce che lo stesso
+pagamento non venga mai eseguito due volte per errore — con una console per vederlo
+succedere dal vivo, non solo negli endpoint API.
+
+**A cosa può servire**: è un esempio concreto (non un prodotto pronto per produzione) di
+come si costruiscono tre garanzie che ogni sistema di pagamento reale deve avere:
+idempotenza, verifica del beneficiario, e un ledger che non perde né duplica soldi anche
+sotto retry. Utile per chi vuole vedere quei concetti implementati, testati e verificati
+dal vivo invece che solo spiegati in un articolo.
+
+![Onboarding della console operativa](docs/screenshots/console.png)
+
+![Apertura conti e avvio pagamento con verifica del beneficiario dal vivo](docs/screenshots/console-in-use.png)
+
+---
+
+Primo repository dell'ecosistema `banca-sandbox`, un portfolio di sette repository
+bancari indipendenti — vedi [banca-sandbox](https://github.com/lobbenedesign/banca-sandbox)
+per la mappa completa.
 
 ## 1. Il problema e l'aggancio normativo
 
