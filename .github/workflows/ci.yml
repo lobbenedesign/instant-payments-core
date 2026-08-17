@@ -27,3 +27,58 @@ jobs:
         with:
           name: surefire-reports
           path: target/surefire-reports
+
+  deploy-smoke-test:
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Build reale dell'immagine Docker definita da Dockerfile — non uno step
+      # simbolico: se il Dockerfile smette di produrre un'immagine avviabile,
+      # questo step fallisce prima che venga mai taggata come deployabile.
+      - name: Build Docker image
+        run: docker build -t instant-payments-core:ci .
+
+      # docker compose up avvia Postgres, Kafka (Redpanda) e l'app nello stesso
+      # ambiente che un deploy reale userebbe — non un mock, il docker-compose.yml
+      # del repository stesso.
+      - name: Start full stack (Postgres + Kafka + app)
+        run: docker compose up -d
+
+      - name: Wait for the app to become healthy
+        run: |
+          for i in $(seq 1 60); do
+            if curl -sf -o /dev/null http://localhost:8080/accounts \
+              -X POST -H "Content-Type: application/json" \
+              -d '{"iban":"IT60X0542811100000000000CI","currency":"EUR"}'; then
+              echo "App is up and accepting requests."
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "App did not become healthy within 5 minutes."
+          docker compose logs
+          exit 1
+
+      # Smoke test reale del percorso critico: apertura conto → avvio pagamento →
+      # verifica che l'esito VoP sia presente nella risposta. Non solo "il
+      # container è in piedi" — "l'API fa quello che deve fare".
+      - name: Smoke test the payment flow
+        run: |
+          set -e
+          DEBTOR=$(curl -sf -X POST http://localhost:8080/accounts \
+            -H "Content-Type: application/json" \
+            -d '{"iban":"IT60X0542811100000000000D1","currency":"EUR"}' | jq -r .accountId)
+          CREDITOR=$(curl -sf -X POST http://localhost:8080/accounts \
+            -H "Content-Type: application/json" \
+            -d '{"iban":"IT60X0542811100000000000C1","currency":"EUR"}' | jq -r .accountId)
+          RESPONSE=$(curl -sf -X POST http://localhost:8080/payments \
+            -H "Content-Type: application/json" \
+            -d "{\"endToEndId\":\"ci-smoke-test\",\"debtorAccountId\":\"$DEBTOR\",\"creditorAccountId\":\"$CREDITOR\",\"amount\":10.00,\"currency\":\"EUR\",\"declaredCreditorName\":\"Mario Rossi\",\"actualCreditorAccountHolderName\":\"Mario Rossi\"}")
+          echo "$RESPONSE"
+          echo "$RESPONSE" | jq -e '.vopOutcome == "MATCH"'
+
+      - name: Tear down
+        if: always()
+        run: docker compose down -v

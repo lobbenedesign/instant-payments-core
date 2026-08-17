@@ -76,10 +76,51 @@ Numeri dalla suite di test eseguita in locale (JDK 21, Maven, `mvn test`), non s
 | Copertura scenari VoP | 6 casi (match esatto, forma giuridica diversa, token riordinati, refuso, nomi diversi, diacritici) |
 | Tempo di build (`mvn package -DskipTests`) | ~10s a freddo su hardware locale |
 
-**Non ancora misurato** (dichiarato esplicitamente, prossimo passo): throughput e
-latenza p50/p95/p99 sotto carico k6/Gatling contro l'endpoint `/payments` con Postgres e
-Kafka reali via `docker compose up` — richiede l'infrastruttura del docker-compose in
-esecuzione, non eseguibile nell'ambiente in cui questo repository è stato scritto.
+### Benchmark di carico (k6)
+
+Eseguito dal vivo (`make benchmark`, 20 VU per 20s ciascuno) contro l'app reale con
+PostgreSQL locale in esecuzione (Kafka non disponibile in questo ambiente — l'outbox
+scrive comunque sul database, la pubblicazione Kafka fallisce in background senza
+bloccare la richiesta, vedi `docs/adr/ADR-004-perche-outbox-e-non-2pc.md`):
+
+| Scenario | Throughput | p90 | p95 | Errori |
+|---|---|---|---|---|
+| Apertura conto (`POST /accounts`) | **470 req/s** | 70,6ms | 87,1ms | 0% |
+| Avvio pagamento (`POST /payments`, VoP + tentativo settlement + rifiuto per fondi insufficienti) | **318 req/s** | 96,3ms | 115,4ms | 0% |
+| Rispedizione stesso pagamento (idempotenza sull'EndToEndId) | **2.407 req/s** | 15,0ms | 45,4ms | 0% |
+
+Il divario fra il secondo e il terzo scenario (318 → 2.407 req/s, **7,6× più veloce**) è la
+prova misurata — non dichiarata — che l'idempotenza sull'EndToEndId (ADR-003) evita
+davvero il lavoro pesante (matching VoP, tentativo di transazione sul ledger) quando la
+stessa richiesta arriva due volte: il percorso rapido `findByEndToEndId` è l'unica cosa
+eseguita.
+
+**Nota onesta sullo scenario di pagamento**: questo ambiente non ha un endpoint di
+deposito (nessun modo di finanziare un conto via API), quindi ogni pagamento benchmarkato
+viene rifiutato per fondi insufficienti — ma solo *dopo* aver eseguito per intero il
+matching VoP e il tentativo di scrittura sul ledger (il controllo saldo avviene dentro la
+transazione di settlement, vedi `PaymentSettlementTransactions`). Misura quindi il
+percorso completo tranne il commit finale degli eventi di ledger riusciti — non il
+percorso di settlement completato, che richiederebbe un conto già finanziato. Script in
+`benchmarks/k6/`, ciascuno con questa stessa nota inline dove rilevante.
+
+### CI/CD: build, test, e deploy smoke test
+
+`.github/workflows/ci.yml` ha due job: `build-and-test` (build Maven + suite di test,
+invariata) e un secondo job **`deploy-smoke-test`** che fa il passo successivo — non solo
+"il codice compila", ma "l'immagine Docker che verrebbe deployata funziona davvero":
+costruisce l'immagine dal `Dockerfile` del repository, avvia lo stack completo con
+`docker compose up` (Postgres + Kafka reali, non mock), aspetta che l'app risponda, poi
+esegue lo stesso smoke test end-to-end verificato manualmente in questa sessione (apri
+due conti, avvia un pagamento, verifica che l'esito VoP sia `MATCH`) prima di far
+terminare lo stack.
+
+**Nota onesta**: questo job non è stato eseguito in questa sessione — l'ambiente di
+sviluppo qui non ha Docker disponibile (vedi `dora-resilience-platform` per lo stesso
+vincolo). La sintassi YAML è stata validata (`yaml.safe_load`), e la logica dello smoke
+test replica esattamente i comandi `curl` eseguiti a mano contro l'app reale per produrre
+i numeri di benchmark sopra — non codice mai provato, ma non ancora provato *in questa
+esatta forma* su un runner GitHub Actions con Docker.
 
 ## 4. Come si esegue
 
